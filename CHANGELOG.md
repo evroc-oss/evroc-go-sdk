@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-01
+
+### Breaking Changes
+- The SDK now requires Go 1.26 or later.
+
+### Security
+- Bump the code generator dependencies (`oapi-codegen` v2.9.0, `kin-openapi` v0.153.0) to clear the kin-openapi advisories flagged by dependency scanning. They are only used to generate code from the OpenAPI specs; none of the affected code is part of the SDK. The generated code is unchanged.
+
+### Fixed
+- `errors.Is(err, ErrNotFound)` now matches only a 404 whose reason is `NotFound`, which is what the resource APIs return for a missing resource. The API gateway also answers 404 (reason `Not Found`) for paths it cannot route, for example while a backend is unavailable; that was reported as "resource not found", so callers treating `ErrNotFound` as "deleted" could act on resources that still existed. Such responses are still returned as an `*APIError` with status 404. Test servers that fake a missing resource must now send `{"reason":"NotFound"}`.
+
+### Added
+- `ReasonNotFound`, the API reason code for a missing resource.
+
 ## [0.11.0] - 2026-11-11
 
 ### Breaking Changes
@@ -210,7 +224,7 @@ Public release
 - End-to-end test suite for all major resources
 - Supply chain security documentation
 
-[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.12.0...HEAD
 [0.4.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.0
 [0.4.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.1
 [0.5.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.5.1
@@ -230,3 +244,4 @@ Public release
 [0.10.3]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.10.3
 [0.10.4]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.10.4
 [0.11.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.11.0
+[0.12.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.12.0

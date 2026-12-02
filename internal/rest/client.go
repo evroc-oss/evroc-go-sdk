@@ -233,14 +233,28 @@ func (e *APIError) Error() string {
 	return fmt.Sprintf("API error (%d): %s", e.StatusCode, e.Reason)
 }
 
+// ReasonNotFound is the reason the resource APIs return with a 404 when the
+// requested resource does not exist.
+const ReasonNotFound = "NotFound"
+
 // Is implements error matching for errors.Is().
-// Matches based on HTTP status code only.
+// Matches based on HTTP status code, except that a 404 matches ErrNotFound
+// only when its reason is ReasonNotFound. The API gateway also answers 404
+// (reason "Not Found") for paths it cannot route, for example while a backend
+// is unavailable; that says nothing about whether the resource exists, and
+// callers that treat ErrNotFound as "deleted" must not see it as such.
 func (e *APIError) Is(target error) bool {
 	t, ok := target.(*APIError)
 	if !ok {
 		return false
 	}
-	return e.StatusCode == t.StatusCode
+	if e.StatusCode != t.StatusCode {
+		return false
+	}
+	if t.StatusCode == http.StatusNotFound {
+		return e.Reason == ReasonNotFound
+	}
+	return true
 }
 
 func checkResponse(resp *http.Response) error {

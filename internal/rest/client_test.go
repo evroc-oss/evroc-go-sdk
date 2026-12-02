@@ -159,6 +159,56 @@ func TestAPIError(t *testing.T) {
 	}
 }
 
+func TestErrNotFoundRequiresAPIReason(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+		want bool
+	}{
+		{
+			// Body the compute API returns for a VM that does not exist.
+			name: "resource API not found",
+			body: `{"reason":"NotFound","debug":"virtualmachines.compute.evroc.com \"vm\" not found"}`,
+			want: true,
+		},
+		{
+			// Body the API gateway returns for a path it cannot route.
+			name: "gateway not found",
+			body: `{"reason":"Not Found","debug":"Resource not found"}`,
+			want: false,
+		},
+		{
+			name: "non-JSON 404",
+			body: `<html>404 Not Found</html>`,
+			want: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = w.Write([]byte(tt.body))
+			}))
+			defer server.Close()
+
+			httpClient, err := createMockAuthClient().HTTPClient(context.Background())
+			if err != nil {
+				t.Fatalf("Failed to get HTTP client: %v", err)
+			}
+			client, _ := NewClient(Config{BaseURL: server.URL, HTTPClient: httpClient})
+
+			_, err = client.Get(context.Background(), "/vm", nil)
+			if err == nil {
+				t.Fatal("Expected error, got nil")
+			}
+			if got := errors.Is(err, ErrNotFound); got != tt.want {
+				t.Errorf("errors.Is(err, ErrNotFound) = %v, want %v (err: %v)", got, tt.want, err)
+			}
+		})
+	}
+}
+
 func TestDecodeJSON(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

@@ -54,7 +54,7 @@ func TestWaiters(t *testing.T) {
 	})
 
 	t.Run("VM_WaitForDeleted", func(t *testing.T) {
-		client, cleanup := setupWaiter(t, "", http.StatusNotFound)
+		client, cleanup := setupWaiter(t, `{"reason":"NotFound"}`, http.StatusNotFound)
 		defer cleanup()
 		if err := client.VirtualMachines().WaitForDeleted(ctx, "test", 2*time.Second, WithPollingInterval(100*time.Millisecond)); err != nil {
 			t.Errorf("Failed: %v", err)
@@ -77,7 +77,7 @@ func TestWaiters(t *testing.T) {
 	})
 
 	t.Run("Disk_WaitForDeleted", func(t *testing.T) {
-		client, cleanup := setupWaiter(t, "", http.StatusNotFound)
+		client, cleanup := setupWaiter(t, `{"reason":"NotFound"}`, http.StatusNotFound)
 		defer cleanup()
 		if err := client.Disks().WaitForDeleted(ctx, "test", 2*time.Second, WithPollingInterval(100*time.Millisecond)); err != nil {
 			t.Errorf("Failed: %v", err)
