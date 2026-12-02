@@ -86,7 +86,7 @@ func TestCustomDiskImageWaiters(t *testing.T) {
 		}
 	})
 	t.Run("deleted", func(t *testing.T) {
-		client, close := setupWaiter(t, "", http.StatusNotFound)
+		client, close := setupWaiter(t, `{"reason":"NotFound"}`, http.StatusNotFound)
 		defer close()
 		if err := client.CustomDiskImages().WaitForDeleted(context.Background(), "image", time.Second, nil, WithPollingInterval(time.Millisecond)); err != nil {
 			t.Fatal(err)
