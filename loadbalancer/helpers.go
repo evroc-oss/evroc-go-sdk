@@ -53,9 +53,21 @@ func IsL4RouteReady(route *lbtypes.L4route) bool {
 	return false
 }
 
-
 // IsHTTPRouteReady returns true if the HTTPRoute has a Ready=True condition.
 func IsHTTPRouteReady(route *lbtypes.Httproute) bool {
+	if route == nil || route.Status.Conditions == nil {
+		return false
+	}
+	for _, cond := range *route.Status.Conditions {
+		if cond.Type == "Ready" && string(cond.Status) == "True" {
+			return true
+		}
+	}
+	return false
+}
+
+// IsTLSRouteReady returns true if the TLSRoute has a Ready=True condition.
+func IsTLSRouteReady(route *lbtypes.Tlsroute) bool {
 	if route == nil || route.Status.Conditions == nil {
 		return false
 	}

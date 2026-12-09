@@ -35,6 +35,12 @@ func (c *Client) HTTPRouteRef(name string) string {
 		c.parent.DefaultProject(), c.parent.DefaultRegion(), name)
 }
 
+// TLSRouteRef creates a fully-qualified TLS route reference from a name.
+func (c *Client) TLSRouteRef(name string) string {
+	return fmt.Sprintf("/loadbalancer/projects/%s/regions/%s/tlsRoutes/%s",
+		c.parent.DefaultProject(), c.parent.DefaultRegion(), name)
+}
+
 // LoadBalancerCertificateRef creates a fully-qualified load balancer certificate reference from a name.
 func (c *Client) LoadBalancerCertificateRef(name string) string {
 	return fmt.Sprintf("/loadbalancer/projects/%s/regions/%s/loadBalancerCertificates/%s",

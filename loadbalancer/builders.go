@@ -355,6 +355,61 @@ func (b *HTTPRouteBuilder) Create(ctx context.Context, client *HTTPRoutesService
 	return client.Create(ctx, b.Build())
 }
 
+// TLSRouteBuilder provides a fluent interface for constructing TlsrouteRequest objects.
+type TLSRouteBuilder struct {
+	name              string
+	hostnames         []string
+	backendServiceRef string
+	labels            map[string]string
+}
+
+// NewTLSRouteBuilder creates a new builder for a TLSRoute with the given name.
+func NewTLSRouteBuilder(name string) *TLSRouteBuilder {
+	return &TLSRouteBuilder{name: name}
+}
+
+// WithHostnames adds hostnames to match against the TLS Server Name Indication (SNI)
+// sent by the client. At least one is required.
+func (b *TLSRouteBuilder) WithHostnames(hostnames ...string) *TLSRouteBuilder {
+	b.hostnames = append(b.hostnames, hostnames...)
+	return b
+}
+
+// WithBackendServiceRef sets the backend service that receives matching connections.
+func (b *TLSRouteBuilder) WithBackendServiceRef(ref string) *TLSRouteBuilder {
+	b.backendServiceRef = ref
+	return b
+}
+
+// WithLabels sets user labels.
+func (b *TLSRouteBuilder) WithLabels(labels map[string]string) *TLSRouteBuilder {
+	b.labels = labels
+	return b
+}
+
+// Build creates the TlsrouteRequest.
+func (b *TLSRouteBuilder) Build() *lbtypes.TlsrouteRequest {
+	req := &lbtypes.TlsrouteRequest{
+		ApiVersion: builderAPIVersion,
+		Kind:       "TLSRoute",
+		Metadata:   lbtypes.RegionalMetadataRequest{Id: b.name},
+		Spec: lbtypes.TlsrouteSpec{
+			Hostnames:         b.hostnames,
+			BackendServiceRef: b.backendServiceRef,
+		},
+	}
+	if len(b.labels) > 0 {
+		ul := lbtypes.UserLabels(b.labels)
+		req.Metadata.UserLabels = &ul
+	}
+	return req
+}
+
+// Create builds and creates the TLSRoute in one call.
+func (b *TLSRouteBuilder) Create(ctx context.Context, client *TLSRoutesService) (*lbtypes.Tlsroute, error) {
+	return client.Create(ctx, b.Build())
+}
+
 // LoadBalancerCertificateBuilder provides a fluent interface for constructing
 // LoadbalancercertificateRequest objects. The certificate itself is uploaded
 // afterwards with LoadBalancerCertificatesService.UploadContent.

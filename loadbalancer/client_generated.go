@@ -19,6 +19,7 @@ const (
 	resourceBackendServices          = "backendServices"
 	resourceHTTPRoutes               = "httpRoutes"
 	resourceL4Routes                 = "l4Routes"
+	resourceTLSRoutes                = "tlsRoutes"
 	resourceLoadBalancers            = "loadBalancers"
 	resourceLoadBalancerCertificates = "loadBalancerCertificates"
 )
@@ -54,6 +55,10 @@ type (
 
 	L4routeList struct {
 		Items []loadbalancer.L4route `json:"items,omitempty"`
+	}
+
+	TlsrouteList struct {
+		Items []loadbalancer.Tlsroute `json:"items,omitempty"`
 	}
 
 	LoadbalancerList struct {
@@ -92,6 +97,11 @@ func (c *Client) HTTPRoutes() *HTTPRoutesService {
 // L4Routes returns the L4Routes service
 func (c *Client) L4Routes() *L4RoutesService {
 	return &L4RoutesService{client: c}
+}
+
+// TLSRoutes returns the TLSRoutes service
+func (c *Client) TLSRoutes() *TLSRoutesService {
+	return &TLSRoutesService{client: c}
 }
 
 // LoadBalancers returns the LoadBalancers service
