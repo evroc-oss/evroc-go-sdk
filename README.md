@@ -36,7 +36,7 @@ Type-safe API with automatic retries and context support.
 | **IAM** | Projects, role bindings, and service accounts |
 | **Quotas** | Organization and project resource quotas (read-only) |
 | **Think** | Dedicated GPU instances, AI models, API keys, shared models |
-| **LoadBalancer** | Load balancers with TCP, HTTP and HTTPS listeners, backend pools, backend services, L4 routes, HTTP routes, certificates (**pre-release — v1alpha2, subject to breaking changes**) |
+| **LoadBalancer** | Load balancers with TCP, HTTP, HTTPS and TLS passthrough listeners, backend pools, backend services, L4 routes, HTTP routes, TLS routes, certificates (**pre-release — v1alpha2, subject to breaking changes**) |
 | **KMS** | Encryption keys: create, rotate, suspend/activate, trim, import key material |
 
 ## Requirements
@@ -199,6 +199,7 @@ func main() {
 | [k3s-cluster](examples/k3s-cluster/) | Kubernetes cluster across 3 availability zones |
 | [vm-backup-to-storage](examples/vm-backup-to-storage/) | S3-compatible storage with file upload/download |
 | [hotswap-disk](examples/hotswap-disk/) | Attach disks to running VMs without restart |
+| [tls-passthrough](examples/tls-passthrough/) | Load balancer that routes TLS connections by server name (SNI) to backends that terminate TLS |
 | [metrics](examples/metrics/) | Prometheus metrics integration |
 | [compute](examples/compute/) | All Compute APIs (VMs, disks, placement groups) |
 | [networking](examples/networking/) | All Networking APIs (public IPs, security groups) |

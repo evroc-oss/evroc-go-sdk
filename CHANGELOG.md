@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-09
+
+### Breaking Changes
+- **LoadBalancer types**: regenerating `types/loadbalancer` with `oapi-codegen` v2.9.0 renames the certificate condition status constants `False`, `True` and `Unknown` to `LoadbalancercertificateStatusConditionsItemStatusFalse`, `...True` and `...Unknown`, and no longer emits `BearerAuthScopes` in that package
+
+### Added
+- **LoadBalancer TLSRoutes**: `client.LoadBalancer().TLSRoutes()` with CRUD, `NewTLSRouteBuilder`, waiters, `IsTLSRouteReady` and `TLSRouteRef`. A TLSRoute matches the TLS server name (SNI) sent by the client and passes the connection through to a backend service without terminating TLS
+- **LoadBalancer listeners**: the `TLS` protocol, for TLS passthrough listeners that reference TLSRoutes
+- `examples/tls-passthrough`: two backends that terminate TLS behind one address, routed by server name
+
 ## [0.12.0] - 2026-12-01
 
 ### Breaking Changes
@@ -224,7 +234,7 @@ Public release
 - End-to-end test suite for all major resources
 - Supply chain security documentation
 
-[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.13.0...HEAD
 [0.4.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.0
 [0.4.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.1
 [0.5.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.5.1
@@ -245,3 +255,4 @@ Public release
 [0.10.4]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.10.4
 [0.11.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.11.0
 [0.12.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.12.0
+[0.13.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.13.0
