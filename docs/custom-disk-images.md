@@ -68,9 +68,9 @@ the registration request.
 image, err := compute.NewCustomDiskImageBuilder(
     "my-image-v1",
     "/storage/projects/my-project/regions/se-sto/buckets/images",
-    "/storage/projects/my-project/regions/se-sto/bucketServiceAccounts/image-reader",
     "images/my-image.qcow2",
 ).
+    WithBucketServiceAccount("/storage/projects/my-project/regions/se-sto/bucketServiceAccounts/image-reader").
     WithDefaultDiskSizeGB(50).
     WithObjectVersion("s3-object-version-id").
     WithDescription("Preconfigured OS image").

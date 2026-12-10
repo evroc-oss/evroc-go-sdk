@@ -15,17 +15,27 @@ type CustomDiskImageBuilder struct {
 	request computetypes.CustomDiskImageRequest
 }
 
-// NewCustomDiskImageBuilder creates an amd64 image registration using fully qualified
-// bucket and bucket service account references. Set a default disk size before Build.
-func NewCustomDiskImageBuilder(name, bucketRef, bucketServiceAccountRef, objectPath string) *CustomDiskImageBuilder {
+// NewCustomDiskImageBuilder creates an amd64 image registration using a fully
+// qualified bucket reference. The evroc-managed service account reads the bucket.
+// Set a default disk size before Build.
+func NewCustomDiskImageBuilder(name, bucketRef, objectPath string) *CustomDiskImageBuilder {
 	return &CustomDiskImageBuilder{request: computetypes.CustomDiskImageRequest{
 		ApiVersion: builderAPIVersion, Kind: "CustomDiskImage",
 		Metadata: computetypes.RegionalMetadataRequest{Id: name},
 		Spec: computetypes.CustomDiskImageSpec{
 			Architecture: computetypes.CustomDiskImageSpecArchitectureAmd64,
-			Source:       computetypes.CustomDiskImageSpecSource{BucketRef: bucketRef, ServiceAccountRef: bucketServiceAccountRef, Path: objectPath},
+			Source:       computetypes.CustomDiskImageSpecSource{BucketRef: bucketRef, Path: objectPath},
 		},
 	}}
+}
+
+// WithBucketServiceAccount reads the bucket with the given fully qualified bucket
+// service account instead of the evroc-managed service account.
+//
+// Deprecated: Omit it and use the evroc-managed service account instead.
+func (b *CustomDiskImageBuilder) WithBucketServiceAccount(bucketServiceAccountRef string) *CustomDiskImageBuilder {
+	b.request.Spec.Source.ServiceAccountRef = &bucketServiceAccountRef
+	return b
 }
 
 // WithArchitecture sets the image architecture supported by the API.
