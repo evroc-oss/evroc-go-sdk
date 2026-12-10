@@ -66,7 +66,7 @@ func TestE2E_CustomDiskImage_Lifecycle(t *testing.T) {
 
 	bucketRef := fmt.Sprintf("/storage/projects/%s/regions/%s/buckets/%s", project, region, name)
 	saRef := fmt.Sprintf("/storage/projects/%s/regions/%s/bucketServiceAccounts/%s", project, region, name)
-	if _, err := compute.NewCustomDiskImageBuilder(name, bucketRef, saRef, object.Key).
+	if _, err := compute.NewCustomDiskImageBuilder(name, bucketRef, object.Key).WithBucketServiceAccount(saRef).
 		WithDefaultDiskSizeGB(10).WithObjectVersion(version).
 		Create(ctx, client.Compute().CustomDiskImages()); err != nil {
 		t.Fatalf("failed to register custom disk image: %v", err)
@@ -82,7 +82,7 @@ func TestE2E_CustomDiskImage_Lifecycle(t *testing.T) {
 		t.Fatalf("custom disk image never became ready: %v", err)
 	}
 	// The platform must accept and return the source as the SDK sends it.
-	if s := image.Spec.Source; s.BucketRef != bucketRef || s.ServiceAccountRef != saRef || s.Version == nil || *s.Version != version {
+	if s := image.Spec.Source; s.BucketRef != bucketRef || s.ServiceAccountRef == nil || *s.ServiceAccountRef != saRef || s.Version == nil || *s.Version != version {
 		t.Errorf("unexpected source: %+v", s)
 	}
 

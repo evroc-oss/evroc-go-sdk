@@ -5,7 +5,9 @@ package compute
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,7 +60,7 @@ func TestDiskBuilderSourceSelection(t *testing.T) {
 }
 
 func TestCustomDiskImageBuilder(t *testing.T) {
-	req := NewCustomDiskImageBuilder("image", "bucket-ref", "account-ref", "images/node.qcow2").
+	req := NewCustomDiskImageBuilder("image", "bucket-ref", "images/node.qcow2").WithBucketServiceAccount("account-ref").
 		WithDefaultDiskSizeGB(50).WithObjectVersion("object-v2").WithDescription("my image").
 		WithLabels(map[string]string{"team": "infra"}).Build()
 	if req.Kind != "CustomDiskImage" || req.Metadata.Id != "image" || req.Spec.Architecture != "amd64" ||
@@ -66,12 +68,28 @@ func TestCustomDiskImageBuilder(t *testing.T) {
 		t.Errorf("unexpected registration: %+v", req)
 	}
 	source := req.Spec.Source
-	if source.BucketRef != "bucket-ref" || source.ServiceAccountRef != "account-ref" || source.Path != "images/node.qcow2" ||
+	if source.BucketRef != "bucket-ref" || source.ServiceAccountRef == nil || *source.ServiceAccountRef != "account-ref" || source.Path != "images/node.qcow2" ||
 		source.Version == nil || *source.Version != "object-v2" {
 		t.Errorf("unexpected source: %+v", source)
 	}
 	if req.Spec.Description == nil || *req.Spec.Description != "my image" || req.Metadata.UserLabels == nil || (*req.Metadata.UserLabels)["team"] != "infra" {
 		t.Errorf("missing metadata: %+v", req)
+	}
+}
+
+// The API rejects an empty serviceAccountRef, so without a bucket service
+// account the field must be left out of the request.
+func TestCustomDiskImageBuilderWithoutServiceAccount(t *testing.T) {
+	req := NewCustomDiskImageBuilder("image", "bucket-ref", "images/node.qcow2").WithDefaultDiskSizeGB(50).Build()
+	if req.Spec.Source.ServiceAccountRef != nil {
+		t.Errorf("unexpected service account: %q", *req.Spec.Source.ServiceAccountRef)
+	}
+	body, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(body), "serviceAccountRef") {
+		t.Errorf("request includes serviceAccountRef: %s", body)
 	}
 }
 

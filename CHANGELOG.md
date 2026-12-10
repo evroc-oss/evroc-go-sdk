@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+
+### Breaking Changes
+- **Compute CustomDiskImages**: bucket service accounts are optional and deprecated, following the API. `NewCustomDiskImageBuilder(name, bucketRef, objectPath)` no longer takes one, so the evroc-managed service account reads the bucket (the API rejected the empty reference the builder used to send); add the deprecated `WithBucketServiceAccount(ref)` to keep using one. `CustomDiskImageSpecSource.ServiceAccountRef` is now a `*string`
+
 ## [0.13.0] - 2026-12-09
 
 ### Breaking Changes
@@ -256,3 +261,4 @@ Public release
 [0.11.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.11.0
 [0.12.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.12.0
 [0.13.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.13.0
+[0.14.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.0
