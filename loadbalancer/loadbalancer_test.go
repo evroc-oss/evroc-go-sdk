@@ -566,7 +566,7 @@ func TestWaitForDeleted(t *testing.T) {
 		calls++
 		if calls >= 2 {
 			w.WriteHeader(http.StatusNotFound)
-			json.NewEncoder(w).Encode(map[string]interface{}{"reason": "NotFound"})
+			json.NewEncoder(w).Encode(map[string]interface{}{"error": "not found"})
 			return
 		}
 		lb := &lbtypes.Loadbalancer{

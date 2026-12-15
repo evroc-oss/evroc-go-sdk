@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-15
+
+### Fixed
+- Revert the change to only match a 404 whose reason is `NotFound` in `errors.Is(err, ErrNotFound)`. Resource APIs may return other valid strings for a missing resource, e.g. `NOT_FOUND`, and these need to match on `errors.Is(err, ErrNotFound)`.
+
 ## [0.14.0] - 2026-12-10
 
 ### Breaking Changes
@@ -262,3 +267,4 @@ Public release
 [0.12.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.12.0
 [0.13.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.13.0
 [0.14.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.0
+[0.14.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.1
