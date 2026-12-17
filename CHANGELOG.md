@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+
+### Breaking Changes
+- **LoadBalancer types**: the zone fields are now plain `string`s, like the zones in the other APIs. The `LoadbalancerSpecBackendNetworkSubnetsZone` type and its constants `A`, `B` and `C` are removed
+- **LoadBalancer types**: `LoadbalancerSpec.PublicIPRef` is now a `*string`, since internal load balancers have no public IP. `LoadBalancerBuilder.WithPublicIPRef` is unchanged and leaves the field unset when no reference is given
+
+### Added
+- **LoadBalancer internal load balancers**: `LoadbalancerSpec.Scheme` (`External` or `Internal`) and `FrontendNetwork`, and the per-zone private addresses in the `LoadbalancerStatus` networking `ZonalAddresses`
+- **LoadBalancer builder**: `WithScheme`, `WithFrontendNetwork` and `WithBackendNetwork` on `LoadBalancerBuilder`, to create internal load balancers. The networks take a VPC reference and the subnet references keyed by zone
+
+### Changed
+- Update dependencies: `go-jose` v4.1.9, `prometheus/client_golang` v1.25.0, `golang.org/x/oauth2` v0.38.0 and `oapi-codegen/runtime` v1.10.0. The example modules also move to newer `golang.org/x/crypto`, `golang.org/x/net` and `klauspost/compress` releases that fix security advisories
+
 ## [0.14.1] - 2026-12-15
 
 ### Fixed
@@ -268,3 +281,4 @@ Public release
 [0.13.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.13.0
 [0.14.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.0
 [0.14.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.1
+[0.15.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.15.0

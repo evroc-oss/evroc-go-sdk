@@ -5,16 +5,42 @@ package loadbalancer
 
 import (
 	"context"
+	"maps"
+	"slices"
 
 	lbtypes "github.com/evroc-oss/evroc-go-sdk/types/loadbalancer"
 )
 
 const builderAPIVersion = "loadbalancer/" + apiVersion
 
+// networkSubnet is an entry in the subnet list of a load balancer network.
+type networkSubnet = struct {
+	SubnetRef string `json:"subnetRef"`
+	Zone      string `json:"zone"`
+}
+
+// networkConfig holds a VPC and its subnets, keyed by zone.
+type networkConfig struct {
+	vpcRef           string
+	subnetRefsByZone map[string]string
+}
+
+// subnets returns the subnets ordered by zone, so that the request is the same on every build.
+func (n *networkConfig) subnets() []networkSubnet {
+	subnets := make([]networkSubnet, 0, len(n.subnetRefsByZone))
+	for _, zone := range slices.Sorted(maps.Keys(n.subnetRefsByZone)) {
+		subnets = append(subnets, networkSubnet{SubnetRef: n.subnetRefsByZone[zone], Zone: zone})
+	}
+	return subnets
+}
+
 // LoadBalancerBuilder provides a fluent interface for constructing LoadbalancerRequest objects.
 type LoadBalancerBuilder struct {
 	name      string
 	ipRef     string
+	scheme    lbtypes.LoadbalancerSpecScheme
+	frontend  *networkConfig
+	backend   *networkConfig
 	listeners []lbtypes.LoadbalancerSpecListenersItem
 	labels    map[string]string
 }
@@ -27,6 +53,30 @@ func NewLoadBalancerBuilder(name string) *LoadBalancerBuilder {
 // WithPublicIPRef sets the public IP reference.
 func (b *LoadBalancerBuilder) WithPublicIPRef(ref string) *LoadBalancerBuilder {
 	b.ipRef = ref
+	return b
+}
+
+// WithScheme sets how clients reach the load balancer: lbtypes.External or lbtypes.Internal.
+// If it is not set, the load balancer is external.
+//
+// An external load balancer needs WithPublicIPRef. An internal one has no public IP and needs
+// WithFrontendNetwork and WithBackendNetwork.
+func (b *LoadBalancerBuilder) WithScheme(scheme lbtypes.LoadbalancerSpecScheme) *LoadBalancerBuilder {
+	b.scheme = scheme
+	return b
+}
+
+// WithFrontendNetwork sets the VPC and the subnets, keyed by zone, from which an internal load
+// balancer allocates its addresses. It must cover the same zones as the backend network.
+func (b *LoadBalancerBuilder) WithFrontendNetwork(vpcRef string, subnetRefsByZone map[string]string) *LoadBalancerBuilder {
+	b.frontend = &networkConfig{vpcRef: vpcRef, subnetRefsByZone: maps.Clone(subnetRefsByZone)}
+	return b
+}
+
+// WithBackendNetwork sets the VPC and the subnets, keyed by zone, that the load balancer attaches
+// to. If it is not set, the load balancer attaches to the default subnet in each zone.
+func (b *LoadBalancerBuilder) WithBackendNetwork(vpcRef string, subnetRefsByZone map[string]string) *LoadBalancerBuilder {
+	b.backend = &networkConfig{vpcRef: vpcRef, subnetRefsByZone: maps.Clone(subnetRefsByZone)}
 	return b
 }
 
@@ -48,9 +98,26 @@ func (b *LoadBalancerBuilder) Build() *lbtypes.LoadbalancerRequest {
 		ApiVersion: builderAPIVersion,
 		Kind:       "LoadBalancer",
 		Metadata:   lbtypes.RegionalMetadataRequest{Id: b.name},
-		Spec: lbtypes.LoadbalancerSpec{
-			PublicIPRef: b.ipRef,
-		},
+	}
+	if b.ipRef != "" {
+		ipRef := b.ipRef
+		req.Spec.PublicIPRef = &ipRef
+	}
+	if b.scheme != "" {
+		scheme := b.scheme
+		req.Spec.Scheme = &scheme
+	}
+	if b.frontend != nil {
+		req.Spec.FrontendNetwork = &lbtypes.LoadbalancerSpecFrontendNetwork{
+			VpcRef:  b.frontend.vpcRef,
+			Subnets: b.frontend.subnets(),
+		}
+	}
+	if b.backend != nil {
+		req.Spec.BackendNetwork = &lbtypes.LoadbalancerSpecBackendNetwork{
+			VpcRef:  b.backend.vpcRef,
+			Subnets: b.backend.subnets(),
+		}
 	}
 	if len(b.listeners) > 0 {
 		listeners := b.listeners

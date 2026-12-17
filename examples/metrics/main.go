@@ -37,7 +37,7 @@ func main() {
 	fmt.Println("=== SDK Metrics Example ===")
 	fmt.Println("\nThis example continuously creates and deletes disks to generate Prometheus metrics.")
 	fmt.Println("Metrics are exposed at http://localhost:9090/metrics")
-	fmt.Println("\nPress Ctrl+C to stop\n")
+	fmt.Print("\nPress Ctrl+C to stop\n\n")
 
 	// Step 1: Create metrics manager
 	metricsManager := metrics.NewManager()
