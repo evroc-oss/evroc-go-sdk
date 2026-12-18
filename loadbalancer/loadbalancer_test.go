@@ -225,6 +225,94 @@ func TestRefHelpers(t *testing.T) {
 	}
 }
 
+func TestLoadBalancerBuilder_WithoutPublicIPRef(t *testing.T) {
+	req := NewLoadBalancerBuilder("internal-lb").Build()
+
+	if req.Spec.PublicIPRef != nil {
+		t.Errorf("expected PublicIPRef to be unset, got %q", *req.Spec.PublicIPRef)
+	}
+	body, err := json.Marshal(req.Spec)
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
+	}
+	if strings.Contains(string(body), "publicIPRef") {
+		t.Errorf("expected publicIPRef to be omitted, got %s", body)
+	}
+}
+
+func TestLoadBalancerBuilder_Internal(t *testing.T) {
+	const vpcRef = "/networking/projects/p/regions/r/virtualPrivateClouds/vpc"
+	subnets := map[string]string{
+		"b": "/networking/projects/p/regions/r/subnets/sub-b",
+		"a": "/networking/projects/p/regions/r/subnets/sub-a",
+	}
+
+	req := NewLoadBalancerBuilder("internal-lb").
+		WithScheme(lbtypes.Internal).
+		WithFrontendNetwork(vpcRef, subnets).
+		WithBackendNetwork(vpcRef, subnets).
+		Build()
+
+	if req.Spec.Scheme == nil || *req.Spec.Scheme != lbtypes.Internal {
+		t.Fatalf("expected the Internal scheme, got %v", req.Spec.Scheme)
+	}
+	if req.Spec.PublicIPRef != nil {
+		t.Errorf("expected PublicIPRef to be unset, got %q", *req.Spec.PublicIPRef)
+	}
+	if req.Spec.FrontendNetwork == nil || req.Spec.FrontendNetwork.VpcRef != vpcRef {
+		t.Fatalf("unexpected frontend network: %+v", req.Spec.FrontendNetwork)
+	}
+	if req.Spec.BackendNetwork == nil || req.Spec.BackendNetwork.VpcRef != vpcRef {
+		t.Fatalf("unexpected backend network: %+v", req.Spec.BackendNetwork)
+	}
+
+	// The subnets are ordered by zone, whatever the map order is.
+	for _, got := range []interface{}{req.Spec.FrontendNetwork.Subnets, req.Spec.BackendNetwork.Subnets} {
+		body, err := json.Marshal(got)
+		if err != nil {
+			t.Fatalf("Marshal: %v", err)
+		}
+		want := `[{"subnetRef":"/networking/projects/p/regions/r/subnets/sub-a","zone":"a"},` +
+			`{"subnetRef":"/networking/projects/p/regions/r/subnets/sub-b","zone":"b"}]`
+		if string(body) != want {
+			t.Errorf("unexpected subnets:\n got %s\nwant %s", body, want)
+		}
+	}
+
+	body, err := json.Marshal(req.Spec)
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
+	}
+	if strings.Contains(string(body), "publicIPRef") {
+		t.Errorf("expected publicIPRef to be omitted, got %s", body)
+	}
+	if !strings.Contains(string(body), `"scheme":"Internal"`) {
+		t.Errorf("expected the scheme in the request, got %s", body)
+	}
+}
+
+func TestLoadBalancerBuilder_DefaultsToExternal(t *testing.T) {
+	req := NewLoadBalancerBuilder("external-lb").WithPublicIPRef("/networking/projects/p/regions/r/publicIPs/ip").Build()
+
+	if req.Spec.Scheme != nil {
+		t.Errorf("expected the scheme to be unset, got %q", *req.Spec.Scheme)
+	}
+	if req.Spec.FrontendNetwork != nil || req.Spec.BackendNetwork != nil {
+		t.Errorf("expected no networks, got frontend %+v and backend %+v", req.Spec.FrontendNetwork, req.Spec.BackendNetwork)
+	}
+}
+
+func TestLoadBalancerBuilder_CopiesNetworkSubnets(t *testing.T) {
+	subnets := map[string]string{"a": "sub-a"}
+	builder := NewLoadBalancerBuilder("lb").WithBackendNetwork("vpc", subnets)
+
+	subnets["b"] = "sub-b"
+
+	if got := len(builder.Build().Spec.BackendNetwork.Subnets); got != 1 {
+		t.Errorf("expected 1 subnet, got %d: the builder must not see later changes to the map", got)
+	}
+}
+
 func TestLoadBalancerBuilder(t *testing.T) {
 	client, server := setupTestClient(t, lbMux())
 	defer server.Close()
@@ -246,7 +334,7 @@ func TestLoadBalancerBuilder(t *testing.T) {
 	if req.ApiVersion != builderAPIVersion {
 		t.Errorf("expected ApiVersion %s, got %s", builderAPIVersion, req.ApiVersion)
 	}
-	if req.Spec.PublicIPRef != "/networking/projects/p/regions/r/publicIPs/ip" {
+	if req.Spec.PublicIPRef == nil || *req.Spec.PublicIPRef != "/networking/projects/p/regions/r/publicIPs/ip" {
 		t.Error("PublicIPRef not set")
 	}
 	if req.Spec.Listeners == nil || len(*req.Spec.Listeners) != 1 {
@@ -504,8 +592,9 @@ func TestLoadBalancers_Patch(t *testing.T) {
 	defer server.Close()
 	ctx := context.Background()
 
+	newRef := "new-ref"
 	if _, err := client.LoadBalancers().Patch(ctx, "test-lb", map[string]interface{}{
-		"spec": lbtypes.LoadbalancerSpec{PublicIPRef: "new-ref"},
+		"spec": lbtypes.LoadbalancerSpec{PublicIPRef: &newRef},
 	}); err != nil {
 		t.Fatalf("Patch: %v", err)
 	}

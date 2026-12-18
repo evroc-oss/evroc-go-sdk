@@ -183,21 +183,18 @@ func (e L4routeStatusConditionsItemStatus) Valid() bool {
 	}
 }
 
-// Defines values for LoadbalancerSpecBackendNetworkSubnetsZone.
+// Defines values for LoadbalancerSpecScheme.
 const (
-	A LoadbalancerSpecBackendNetworkSubnetsZone = "a"
-	B LoadbalancerSpecBackendNetworkSubnetsZone = "b"
-	C LoadbalancerSpecBackendNetworkSubnetsZone = "c"
+	External LoadbalancerSpecScheme = "External"
+	Internal LoadbalancerSpecScheme = "Internal"
 )
 
-// Valid indicates whether the value is a known member of the LoadbalancerSpecBackendNetworkSubnetsZone enum.
-func (e LoadbalancerSpecBackendNetworkSubnetsZone) Valid() bool {
+// Valid indicates whether the value is a known member of the LoadbalancerSpecScheme enum.
+func (e LoadbalancerSpecScheme) Valid() bool {
 	switch e {
-	case A:
+	case External:
 		return true
-	case B:
-		return true
-	case C:
+	case Internal:
 		return true
 	default:
 		return false
@@ -854,15 +851,31 @@ type LoadbalancerSpec struct {
 	// Balancer will attach to the bootstrap networking subnet in each zone.
 	BackendNetwork *LoadbalancerSpecBackendNetwork `json:"backendNetwork,omitempty"`
 
+	// FrontendNetwork The VPC and zonal subnets from which an internal Load Balancer allocates its addresses.
+	// Required when scheme is Internal, and not allowed otherwise. It must use the same VPC and
+	// zones as backendNetwork, and cannot be changed after creation.
+	FrontendNetwork *LoadbalancerSpecFrontendNetwork `json:"frontendNetwork,omitempty"`
+
 	// Listeners The set of Listeners for this Load Balancer.
 	// The ports used by listeners must be unique within this list.
 	Listeners *[]LoadbalancerSpecListenersItem `json:"listeners,omitempty"`
 
 	// PublicIPRef The public IP for an external Load Balancer.
+	// Required when scheme is External or unset, and not allowed when scheme is Internal.
 	//
 	// Example: /networking/projects/my-project/regions/se-sto/publicIPs/my-pub-ip
-	PublicIPRef string `json:"publicIPRef"`
+	PublicIPRef *string `json:"publicIPRef,omitempty"`
+
+	// Scheme How clients reach the Load Balancer. If unset, it is External.
+	// External requires publicIPRef. Internal requires frontendNetwork and backendNetwork.
+	// A Load Balancer cannot be changed between External and Internal after creation.
+	Scheme *LoadbalancerSpecScheme `json:"scheme,omitempty"`
 }
+
+// LoadbalancerSpecScheme How clients reach the Load Balancer. If unset, it is External.
+// External requires publicIPRef. Internal requires frontendNetwork and backendNetwork.
+// A Load Balancer cannot be changed between External and Internal after creation.
+type LoadbalancerSpecScheme string
 
 // LoadbalancerSpecBackendNetwork Optional configuration specifying which VPC and subnets the Load Balancer is attached to. If omitted, the Load
 // Balancer will attach to the bootstrap networking subnet in each zone.
@@ -875,7 +888,7 @@ type LoadbalancerSpecBackendNetwork struct {
 		SubnetRef string `json:"subnetRef"`
 
 		// Zone A zone name.
-		Zone LoadbalancerSpecBackendNetworkSubnetsZone `json:"zone"`
+		Zone string `json:"zone"`
 	} `json:"subnets"`
 
 	// VpcRef The VPC containing the network subnets.
@@ -884,8 +897,26 @@ type LoadbalancerSpecBackendNetwork struct {
 	VpcRef string `json:"vpcRef"`
 }
 
-// LoadbalancerSpecBackendNetworkSubnetsZone A zone name.
-type LoadbalancerSpecBackendNetworkSubnetsZone string
+// LoadbalancerSpecFrontendNetwork The VPC and zonal subnets from which an internal Load Balancer allocates its addresses.
+// Required when scheme is Internal, and not allowed otherwise. It must use the same VPC and
+// zones as backendNetwork, and cannot be changed after creation.
+type LoadbalancerSpecFrontendNetwork struct {
+	// Subnets The subnets the Load Balancer will attach to in each zone.
+	Subnets []struct {
+		// SubnetRef The identifier of a subnet in that zone.
+		//
+		// Example: /networking/projects/my-project/regions/se-sto/subnets/my-subnet
+		SubnetRef string `json:"subnetRef"`
+
+		// Zone A zone name.
+		Zone string `json:"zone"`
+	} `json:"subnets"`
+
+	// VpcRef The VPC containing the network subnets.
+	//
+	// Example: /networking/projects/my-project/regions/se-sto/virtualPrivateClouds/my-vpc
+	VpcRef string `json:"vpcRef"`
+}
 
 // LoadbalancerSpecListenersItem ListenerSpec defines the network listener and route attachment for a LoadBalancer.
 type LoadbalancerSpecListenersItem struct {
@@ -980,6 +1011,18 @@ type LoadbalancerStatusNetworking struct {
 
 	// PublicIPv6Address The assigned public IPv6 address of the Load Balancer.
 	PublicIPv6Address *string `json:"publicIPv6Address,omitempty"`
+
+	// ZonalAddresses The private addresses of an internal Load Balancer, one entry per zone with an allocated address.
+	ZonalAddresses *[]struct {
+		// Ipv6Address The assigned IPv6 address in this zone.
+		Ipv6Address *string `json:"ipv6Address,omitempty"`
+
+		// PrivateIPv4Address The assigned private IPv4 address in this zone.
+		PrivateIPv4Address *string `json:"privateIPv4Address,omitempty"`
+
+		// Zone The zone in which the addresses are allocated.
+		Zone string `json:"zone"`
+	} `json:"zonalAddresses,omitempty"`
 }
 
 // Loadbalancercertificate defines model for Loadbalancercertificate.
