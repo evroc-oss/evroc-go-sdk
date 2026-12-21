@@ -35,6 +35,7 @@ type MetricsRecorder interface {
 // Client is a REST HTTP client with authentication.
 type Client struct {
 	baseURL     string
+	userAgent   string
 	httpClient  HTTPClient
 	retryConfig RetryConfig
 	metrics     MetricsRecorder
@@ -43,6 +44,7 @@ type Client struct {
 // Config contains REST client configuration.
 type Config struct {
 	BaseURL    string
+	UserAgent  string
 	HTTPClient HTTPClient // Should be from auth.Client.GetHTTPClient() for authenticated requests
 
 	// RetryConfig configures retry behavior (optional, uses DefaultRetryConfig if nil)
@@ -71,6 +73,7 @@ func NewClient(cfg Config) (*Client, error) {
 
 	return &Client{
 		baseURL:     cfg.BaseURL,
+		userAgent:   cfg.UserAgent,
 		httpClient:  cfg.HTTPClient,
 		retryConfig: retryConfig,
 		metrics:     cfg.Metrics,
