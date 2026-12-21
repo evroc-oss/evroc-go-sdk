@@ -70,6 +70,28 @@ func TestNew(t *testing.T) {
 	})
 }
 
+func TestWithUserAgent(t *testing.T) {
+	const agent = "evrocCSI/v0.6.0"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.UserAgent(); got != agent {
+			t.Errorf("User-Agent = %q, want %q", got, agent)
+		}
+		_, _ = w.Write([]byte(`{"items":[]}`))
+	}))
+	defer srv.Close()
+
+	cfg := newTestConfig()
+	cfg.API.BaseURL = srv.URL
+	client, err := New(t.Context(), cfg, WithUserAgent(agent), WithHTTPClient(srv.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	if _, err := client.Compute().VirtualMachines().List(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestWithHTTPClient(t *testing.T) {
 	t.Run("valid http client", func(t *testing.T) {
 		client := &Client{}

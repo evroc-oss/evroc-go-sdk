@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-21
+
+### Added
+- `evroc.WithUserAgent` option to set a custom User-Agent on API requests.
+
 ## [0.15.0] - 2026-12-15
 
 ### Breaking Changes
@@ -257,7 +262,7 @@ Public release
 - End-to-end test suite for all major resources
 - Supply chain security documentation
 
-[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/evroc-oss/evroc-go-sdk/compare/v0.15.1...HEAD
 [0.4.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.0
 [0.4.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.4.1
 [0.5.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.5.1
@@ -282,3 +287,4 @@ Public release
 [0.14.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.0
 [0.14.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.14.1
 [0.15.0]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.15.0
+[0.15.1]: https://github.com/evroc-oss/evroc-go-sdk/releases/tag/v0.15.1

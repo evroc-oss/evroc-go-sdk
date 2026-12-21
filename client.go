@@ -68,6 +68,7 @@ type Client struct {
 	config           *config.Config
 	authClient       *auth.Client
 	customHTTPClient *http.Client
+	userAgent        string
 	metrics          *metrics.Manager
 
 	// API clients
@@ -83,6 +84,15 @@ type Client struct {
 
 // Option is a functional option for configuring the Client.
 type Option func(*Client) error
+
+// WithUserAgent sets the User-Agent header on API requests.
+// An empty string leaves the HTTP default in place.
+func WithUserAgent(userAgent string) Option {
+	return func(c *Client) error {
+		c.userAgent = userAgent
+		return nil
+	}
+}
 
 // WithHTTPClient sets a custom HTTP client for the REST client.
 // This is useful for testing or when you need custom transport behavior.
@@ -257,6 +267,7 @@ func (c *Client) initAPIClients(ctx context.Context) error {
 	restConfig := rest.Config{
 		BaseURL:    baseURL,
 		HTTPClient: httpClient,
+		UserAgent:  c.userAgent,
 		Metrics:    c.metrics, // Pass metrics to REST client
 	}
 
